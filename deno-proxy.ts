@@ -73,28 +73,47 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    // Forward to TravelMaster
+    // Check outbound IP (in parallel with the TM request)
     const startTime = Date.now();
-    const tmResponse = await fetch(TM_BOOKING_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: body,
-    });
+    const [tmResponse, ipResult] = await Promise.allSettled([
+      fetch(TM_BOOKING_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: body,
+      }),
+      fetch('https://api.ipify.org?format=json').then(r => r.json()),
+    ]);
 
-    const responseText = await tmResponse.text();
+    if (tmResponse.status === 'rejected') {
+      throw tmResponse.reason;
+    }
+
+    const response = tmResponse.value;
+    const responseText = await response.text();
     const elapsed = Date.now() - startTime;
+    const outboundIp = ipResult.status === 'fulfilled' ? ipResult.value.ip : 'unknown';
+
+    // Get the caller's IP from request headers
+    const callerIp = request.headers.get('x-forwarded-for') ||
+                     request.headers.get('cf-connecting-ip') ||
+                     request.headers.get('x-real-ip') ||
+                     'unknown';
 
     return new Response(responseText, {
-      status: tmResponse.status,
+      status: response.status,
       headers: {
-        'Content-Type': tmResponse.headers.get('Content-Type') || 'text/xml',
+        'Content-Type': response.headers.get('Content-Type') || 'text/xml',
         'Access-Control-Allow-Origin': '*',
         'X-Proxied-By': 'tm-proxy-deno',
         'X-Response-Size': String(responseText.length),
         'X-Elapsed-Ms': String(elapsed),
         'X-Has-WebSession': String(responseText.includes('WebSession')),
+        'X-Body-Length': String(body.length),
+        'X-Body-Preview': body.substring(0, 120).replace(/[^\x20-\x7E]/g, '?'),
+        'X-Proxy-Outbound-IP': outboundIp,
+        'X-Caller-IP': callerIp,
       },
     });
   } catch (error: unknown) {
