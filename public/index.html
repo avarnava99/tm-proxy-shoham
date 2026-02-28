@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CY Cargo Match — Cyprus Trucker &amp; Cargo Matching</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>CY Cargo Match</h1>
+    <p class="subtitle">Trucker &amp; Cargo Matching — Cyprus</p>
+  </header>
+
+  <nav>
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="truckers">Truckers</button>
+    <button class="tab" data-tab="cargo">Cargo</button>
+    <button class="tab" data-tab="matching">Match</button>
+  </nav>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="panel active">
+    <div class="stats-grid">
+      <div class="stat-card"><span id="stat-truckers">0</span><label>Truckers</label></div>
+      <div class="stat-card available"><span id="stat-available">0</span><label>Available</label></div>
+      <div class="stat-card open"><span id="stat-open">0</span><label>Open Cargo</label></div>
+      <div class="stat-card matched"><span id="stat-matched">0</span><label>Matched</label></div>
+    </div>
+    <h2>Recent Matches</h2>
+    <div id="matches-list" class="card-list"></div>
+  </section>
+
+  <!-- Truckers -->
+  <section id="truckers" class="panel">
+    <h2>Register Trucker</h2>
+    <form id="trucker-form" class="form-grid">
+      <input name="name" placeholder="Full Name" required>
+      <input name="phone" placeholder="Phone (+357...)" required>
+      <select name="truck_type" required><option value="">Truck Type…</option></select>
+      <input name="capacity_tons" type="number" step="0.1" min="0.1" placeholder="Capacity (tons)" required>
+      <select name="base_city" required><option value="">Base City…</option></select>
+      <input name="license_plate" placeholder="License Plate" required>
+      <button type="submit">Register Trucker</button>
+    </form>
+    <h2>Registered Truckers</h2>
+    <div id="truckers-list" class="card-list"></div>
+  </section>
+
+  <!-- Cargo -->
+  <section id="cargo" class="panel">
+    <h2>Post Cargo</h2>
+    <form id="cargo-form" class="form-grid">
+      <input name="shipper_name" placeholder="Shipper Name" required>
+      <input name="shipper_phone" placeholder="Phone (+357...)" required>
+      <input name="description" placeholder="Cargo Description" required>
+      <input name="weight_tons" type="number" step="0.1" min="0.1" placeholder="Weight (tons)" required>
+      <select name="pickup_city" required><option value="">Pickup City…</option></select>
+      <select name="delivery_city" required><option value="">Delivery City…</option></select>
+      <input name="pickup_date" type="date" required>
+      <select name="truck_type_needed"><option value="">Any Truck Type</option></select>
+      <button type="submit">Post Cargo</button>
+    </form>
+    <h2>Open Cargo</h2>
+    <div id="cargo-list" class="card-list"></div>
+  </section>
+
+  <!-- Matching -->
+  <section id="matching" class="panel">
+    <h2>Find Matches</h2>
+    <p>Select open cargo to see matching truckers:</p>
+    <select id="match-cargo-select"><option value="">Select Cargo…</option></select>
+    <button id="find-matches-btn">Find Matches</button>
+    <div id="match-results" class="card-list"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

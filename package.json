@@ -1,0 +1,14 @@
+{
+  "name": "cyprus-trucker-cargo",
+  "version": "1.0.0",
+  "description": "Trucker-cargo matching platform for Cyprus",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.0"
+  }
+}
